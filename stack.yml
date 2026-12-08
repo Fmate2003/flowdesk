@@ -3,7 +3,7 @@ version: "3.8"
 
 services:
   frontend:
-    image: flowdesk-frontend:3.0
+    image: ghcr.io/fmate2003/flowdesk-frontend:3.0
     ports:
       - target: 80
         published: 8080
@@ -26,7 +26,7 @@ services:
       retries: 3
 
   backend:
-    image: flowdesk-backend:2.0
+    image: ghcr.io/fmate2003/flowdesk-backend:2.0
     environment:
       DB_HOST: database
       DB_PORT: "5432"

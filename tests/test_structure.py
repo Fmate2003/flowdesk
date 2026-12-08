@@ -35,8 +35,8 @@ def test_scaling_and_recovery_settings():
 def test_custom_images():
     assert (ROOT / "frontend" / "Dockerfile").is_file()
     assert (ROOT / "backend" / "Dockerfile").is_file()
-    assert STACK["services"]["frontend"]["image"] == "flowdesk-frontend:2.0"
-    assert STACK["services"]["backend"]["image"] == "flowdesk-backend:2.0"
+    assert STACK["services"]["frontend"]["image"] == "ghcr.io/fmate2003/flowdesk-frontend:3.0"
+    assert STACK["services"]["backend"]["image"] == "ghcr.io/fmate2003/flowdesk-backend:2.0"
 
 
 def test_public_http_port():

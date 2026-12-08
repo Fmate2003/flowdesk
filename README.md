@@ -42,12 +42,12 @@ Böngésző / mobiltelefon
         | HTTP :8080 / HTTPS Cloudflare Tunnel esetén
         v
 Nginx frontend                 1 példány
-flowdesk-frontend:3.0
+ghcr.io/fmate2003/flowdesk-frontend:3.0
         |
         | /api/*, todoapp_webnet
         v
 Flask API + Gunicorn           3 példány
-flowdesk-backend:2.0
+ghcr.io/fmate2003/flowdesk-backend:2.0
         |
         | PostgreSQL :5432, todoapp_dbnet
         v
@@ -59,8 +59,8 @@ todoapp_postgres_data Docker Volume
 
 | Szolgáltatás | Feladat | Image | Alapértelmezett példányszám |
 |---|---|---|---:|
-| `todoapp_frontend` | Webes felület, API-kérések továbbítása | `flowdesk-frontend:3.0` | 1 |
-| `todoapp_backend` | Feladatok kezelése, adatbázis-műveletek | `flowdesk-backend:2.0` | 3 |
+| `todoapp_frontend` | Webes felület, API-kérések továbbítása | `ghcr.io/fmate2003/flowdesk-frontend:3.0` | 1 |
+| `todoapp_backend` | Feladatok kezelése, adatbázis-műveletek | `ghcr.io/fmate2003/flowdesk-backend:2.0` | 3 |
 | `todoapp_database` | Feladatok tárolása | `postgres:16-alpine` | 1 |
 
 A böngésző az Nginx frontendhez csatlakozik. Az Nginx az `/api/` útvonalon érkező hívásokat a Flask szolgáltatásnak továbbítja. A backend kapcsolódik a PostgreSQL-hez. Az adatbázisnak nincs nyilvánosan közzétett 5432-es portja.
@@ -174,7 +174,28 @@ sudo docker build -t flowdesk-frontend:3.0 ./frontend
 sudo docker images
 ```
 
-A `docker images` kimenetében a két Flowdesk image és a PostgreSQL image is ellenőrizhető.
+A helyi build ellenőrzésére a `docker images` használható. A Swarm telepítéséhez a `stack.yml` már a GitHub Container Registryben közzétett, verziózott image-eket hivatkozza.
+
+### GitHub Container Registry (GHCR)
+
+A két saját alkalmazás-image-et a `.github/workflows/publish-images.yml` GitHub Actions-folyamat építi és publikálja. A `tests/test_structure.py` az itt használt registry-útvonalakat és image-verziókat is ellenőrzi. A `main` ágra történő megfelelő forráskód-módosítás vagy a kézi `workflow_dispatch` indítás futtatja a folyamatot. A közzététel a repozitórium `GITHUB_TOKEN` jogosultságát használja, ezért nincs szükség személyes token tárolására a projektfájlokban.
+
+A `stack.yml` rögzített verziókat használ:
+
+```text
+ghcr.io/fmate2003/flowdesk-frontend:3.0
+ghcr.io/fmate2003/flowdesk-backend:2.0
+postgres:16-alpine
+```
+
+A GitHubon újonnan létrejött container package-ek láthatósága alapértelmezés szerint lehet privát. A `Packages` felületen mindkét csomag `Public` állapota szükséges az anonim `docker pull`-hoz. A sikeres közzététel az Actions-naplóban, a csomagok láthatósága a Packages-oldalon, a hozzáférés pedig `docker pull` paranccsal ellenőrizhető.
+
+```bash
+sudo docker pull ghcr.io/fmate2003/flowdesk-frontend:3.0
+sudo docker pull ghcr.io/fmate2003/flowdesk-backend:2.0
+```
+
+A közzétett image-ek létrejötte és nyilvános elérhetősége a publikáló GitHub Actions-folyamat lefutása után igazolható; a puszta workflow-fájl még nem jelent sikeres publikálást.
 
 ### Swarm inicializálása
 
@@ -212,11 +233,11 @@ Meglévő PostgreSQL-adatkötet esetén a Secretnek a már inicializált adatbá
 ### Stack telepítése
 
 ```bash
-sudo docker stack deploy --resolve-image never -c stack.yml todoapp
+sudo docker stack deploy -c stack.yml todoapp
 sudo docker service ls
 ```
 
-A `todoapp` a stack neve, így a szolgáltatások `todoapp_frontend`, `todoapp_backend` és `todoapp_database` néven jelennek meg. A `--resolve-image never` a helyben épített image-eket használó, egycsomópontos környezethez illeszkedik. Több Swarm-csomópontnál az image-ek közös registryből történő terjesztése is szükséges lehet.
+A `todoapp` a stack neve, így a szolgáltatások `todoapp_frontend`, `todoapp_backend` és `todoapp_database` néven jelennek meg. A frontend és a backend image-eit a Docker a GitHub Container Registryből tölti le, ezért a telepítés más Swarm-csomóponton is reprodukálható, ha a csomagok nyilvánosak.
 
 A rendszer normál állapota:
 
@@ -451,7 +472,7 @@ A stack eltávolítása a szolgáltatásokat és a hálózatokat megszünteti, d
 cd ~/flowdesk-v2/flowdesk-swarm
 sudo systemctl start docker
 sudo docker info --format '{{.Swarm.LocalNodeState}}'
-sudo docker stack deploy --resolve-image never -c stack.yml todoapp
+sudo docker stack deploy -c stack.yml todoapp
 sudo docker service ls
 ```
 
@@ -516,7 +537,8 @@ A továbbfejlesztés lehetséges irányai: bejelentkezés, jogosultságok, kül�
 
 Az alkalmazás felépítéséről, a Docker Swarm beállításairól és a végrehajtott ellenőrzésekről külön dokumentumok készültek. A képernyőképek a szolgáltatások futását, a saját Docker image-eket, a hálózatokat, a PostgreSQL Volume használatát, a skálázást, a konténer-helyreállítást és a nyilvános elérést mutatják.
 
-- [Működési áttekintés – PDF](docs/Flowdesk_Vedesi_Attekintes.pdf)
+- [Projektleírás és tesztösszefoglaló – PDF](docs/Flowdesk_Projekt_Dokumentacio.pdf)
+- [Korábbi működési ellenőrzések – PDF](docs/Flowdesk_Vedesi_Attekintes.pdf)
 - [Ellenőrzési parancsok és képernyőképek](docs/VEDES_TESZTEK.md)
 
-A PDF a korábbi tesztekből összeállított dokumentum, ezért egyes képeken még a Flowdesk 2.0 előző megjelenése látható. A 3.0-s frontend ugyanazt a backend API-t és PostgreSQL-adatbázist használja.
+A korábbi ellenőrzéseket összefoglaló PDF képein egyes esetekben még a Flowdesk 2.0 előző megjelenése látható. A 3.0-s frontend ugyanazt a backend API-t és PostgreSQL-adatbázist használja.
