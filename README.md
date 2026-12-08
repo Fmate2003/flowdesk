@@ -195,7 +195,7 @@ sudo docker pull ghcr.io/fmate2003/flowdesk-frontend:3.0
 sudo docker pull ghcr.io/fmate2003/flowdesk-backend:2.0
 ```
 
-A közzétett image-ek létrejötte és nyilvános elérhetősége a publikáló GitHub Actions-folyamat lefutása után igazolható; a puszta workflow-fájl még nem jelent sikeres publikálást.
+A publikáló GitHub Actions-folyamat 2026. december 8-án sikeresen lefutott. Mindkét image letöltése üres Docker-klienskonfigurációval is sikerült (a backendnél egy hálózati időtúllépés utáni ismétléssel). A registry-alapú telepítés után a backend 3/3, a frontend és az adatbázis 1/1 állapotban futott. A telepítésnél digest-feloldási figyelmeztetés is megjelent; a működést az élő API-teszt igazolta.
 
 ### Swarm inicializálása
 
@@ -408,7 +408,7 @@ cloudflared tunnel --url http://127.0.0.1:8080
 
 A parancs egy `https://...trycloudflare.com` címre mutató elérést hoz létre. Külső eszközről is sikerült feladatot hozzáadni, majd oldalfrissítés után visszaolvasni.
 
-Ez a cím ideiglenes. A tunnel leállításakor megszűnik az elérés, újraindításkor pedig másik cím keletkezhet. A Quick Tunnel nem folyamatos rendelkezésre állást biztosító tárhelyszolgáltatás.
+A 2026. december 8-i böngészős ellenőrzés címe: https://church-sense-marc-sole.trycloudflare.com. Ez a cím ideiglenes. A tunnel leállításakor megszűnik az elérés, újraindításkor pedig másik cím keletkezhet. A Quick Tunnel nem folyamatos rendelkezésre állást biztosító tárhelyszolgáltatás.
 
 ## 10. Tesztek
 
@@ -438,7 +438,7 @@ python3 scripts/smoke_test.py
 
 A script ellenőrzi az egészség-végpontot, a feladat létrehozását, lekérdezését, módosítását és törlését. A saját maga által létrehozott próbarekordot törli.
 
-A tényleges Swarm- és adatmegőrzési tesztek képernyőképei a [működési dokumentációban](#15-működési-dokumentáció) találhatók. A helyi Python-tesztek futtatási eredménye ettől külön ellenőrizhető.
+A tényleges Swarm- és adatmegőrzési tesztek képernyőképei a [működési dokumentációban](#15-működési-dokumentáció) találhatók. A 2026. december 8-i futtatás során mind a 24 pytest-teszt sikeres volt (0,29 másodperc). Az élő API-gyorsteszt is sikeresen zárult: létrehozás, visszaolvasás, készre állítás és törlés.
 
 ## 11. Leállítás és újraindítás
 
